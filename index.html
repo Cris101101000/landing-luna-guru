@@ -4153,9 +4153,18 @@ header.top img { height: 36px; width: auto; display: block; }
       aviso.textContent = 'Completá todos los campos y marcá la casilla de WhatsApp.';
       return;
     }
+    // El WhatsApp de Argentina se guarda siempre como +549 + 10 dígitos (código de área + número, sin el 0 ni el 15).
+    // Si no da 10 dígitos, no se envía: así no llega a HubSpot un número que después no se encuentra.
+    var tel = telefono(form.pais.value, form.whatsapp.value);
+    if (form.pais.value === '+54' && !/^\+549\d{10}$/.test(tel)) {
+      aviso.classList.add('error');
+      aviso.textContent = 'Revisá tu WhatsApp: código de área sin el 0 y número sin el 15, por ejemplo 11 2345 6789.';
+      form.whatsapp.focus();
+      return;
+    }
     var campos = {
       firstname: form.nombre.value.trim(),
-      phone: telefono(form.pais.value, form.whatsapp.value),
+      phone: tel,
       email: form.correo.value.trim(),
       pl_nombre_negocio: form.negocio.value.trim(),
       // Opcional y texto libre (web, @usuario o enlace de Instagram). Vacío no se manda: el filtro de abajo descarta los campos vacíos.
